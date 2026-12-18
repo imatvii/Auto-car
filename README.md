@@ -12,7 +12,6 @@ Autonomously driving car with object evasion and detection using a local visual 
 [NVIDIA Jetson Nano Developer Kit](https://www.amazon.com/NVIDIA-Jetson-Nano-Developer-945-13450-0000-100/dp/B084DSDDLT/ref=sr_1_2_mod_primary_new?crid=2JTKOH3X4GS58&dib=eyJ2IjoiMSJ9.UROoGsUeBUJnpW20MgKc66DnwDiPauVMUxkDG26DpTeo1i7yaldIjTyqr_bItGbhiFEQL1wCoGMcrb5m3IdbW7QbkGHYijQnxw3MawzeuqOrYY7jTOlpHQXpNNyDwc25-ezC-kXTvhVWjapQd2Z27jAbI-peQgq8n_yoZ6gjCYGTxDXsgOCW9taSXedN1Fw0Q9JPW2KTL7fXLlQKFGG4oaFwaKFQq64a_hOsu7Dqbu2NDhxjOwK935DoCzxHvOx7uuwIbdINrQ7X1UZuQ-6hFpCtSvxKI2m3vzF19U07V6o.yaPdNOFUW99415ArwAJ1qMEqWVzInxEFLcU2it1J8iY&dib_tag=se&keywords=jetson+nano+p3450&qid=1797568953&s=electronics&sbo=RZvfv%2F%2FHxDF%2BO5021pAnSA%3D%3D&sprefix=jetson+nano+p3450%2Celectronics%2C122&sr=1-2)
 (you will also need to setup jetson as well as communicate to it, so I recommend following https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit for the setup, I personally used usb keyboard and monitor with hdmi, and micro-usb for power, but you could communicate via ethernet cable as well as via usb to micro usb data cable, and you definetly need an sd card`)
 You will also need to 3d print a part in 3d-models/
-![alt text](telegram-cloud-photo-size-2-5271568870168797274-y.jpg)
 # Progress
 ## step 1 - 3d-printing
 First I 3d-printed the only part I need
@@ -22,8 +21,39 @@ First I 3d-printed the only part I need
 Put the [image](https://developer.nvidia.com/jetson-nano-sd-card-image) on the sd card, following the instructions [here](https://developer.nvidia.com/embedded/learn/get-started-jetson-nano-devkit#write)
 Then hook up the keyborad and a monitor to jetson, and power it with 5V/2A micro-usb, then finish the startup
 ## step 3 - wiring
+
+Take the stock receiver out of the car. The PCA9685 takes its place, driven by the Jetson over two I2C wires.
+
+**Jetson Nano 40-pin header → PCA9685 small header (VCC / GND / SDA / SCL)**
+
+| Jetson Nano | Jetson pin | PCA9685 pin |
+| --- | --- | --- |
+| 3.3V | 1 | VCC |
+| I2C bus 1 SDA | 3 | SDA |
+| I2C bus 1 SCL | 5 | SCL |
+| GND | 6 | GND |
+
+**Car side (channel terminal blocks)**
+
+Both leads are ordinary 3-wire Spektrum/JR servo plugs, and on that plug the signal wire is always in the same slot no matter what colors a maker used. So when colors are not a standard one, hold the two plugs side by side and compare slots.
+
+- **CH0 = steering** — Spektrum SX108 servo (brown/red/yellow, the Spektrum/JR convention): **yellow → CH0 signal, red → V+, brown → GND**.
+- **CH1 = throttle** — Spektrum Firma 6000KV motor/ESC (SPMXSEM0503), black/orange/grey lead: the wire in the same slot as the servo's yellow → **CH1 signal**, the wire in the red's slot → **V+**, the wire in the brown's slot → **GND**. Meter check: about 6V between plus and minus with the car switched on and the battery connected, about 0V on the signal wire. If you mix up signal and minus nothing burns — the ESC just refuses to arm.
+- Leave the three fat wires between the motor and the ESC alone (they can also be black/orange/grey) — those are the brushless phase wires. If the car drives backwards in software, swap any two of them.
+- The V+ rail is fed by the ESC's BEC, spec 6V/1A, and that is what drives the steering servo — it fits the 6V limit of V+ and of the servo. The car's on/off switch gates this rail, so the servo is dead when the car is switched off even while the Jetson is still running. If you ever swap the ESC, keep its BEC at 6V — some Firma ESCs can be programmed to 8.4V, which is too much for V+ and the servo. The motor still runs straight off the car battery, exactly as before.
+
 ![](pics/telegram-cloud-photo-size-2-5271568870168797286-y.jpg)
+**important**
+
+- One shared ground: Jetson GND, PCA9685 GND and ESC GND are all tied together.
+- The Jetson 3.3V pin powers only the PCA9685 chip, never the servo. Do not run more than 6V into V+.
+- Camera: Pi V2 ribbon into a Jetson CSI port, the pins must face inside the jetson
+- Jetson power: micro-usb (5V/2A)
+
 ## step 4 - assembly
+
+then use zip ties to tie the PCA9685 and jetson onto the deck and then mount the deck on the chassi as its shown on the picture
+![progress](pics/telegram-cloud-photo-size-2-5271568870168797274-y.jpg)
 
 ## step 4 - first movement (FUTURE)
 
