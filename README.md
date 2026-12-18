@@ -52,7 +52,9 @@ Both leads are ordinary 3-wire Spektrum/JR servo plugs, and on that plug the sig
 
 ## step 4 - assembly
 
-then use zip ties to tie the PCA9685 and jetson onto the deck and then mount the deck on the chassi as its shown on the picture
+then use zip ties to tie the PCA9685 and jetson onto the deck 
+tie the camera on the camera mount
+mount the deck on the chassi
 ![progress](pics/telegram-cloud-photo-size-2-5271568870168797274-y.jpg)
 
 ## step 4 - first movement (FUTURE)
